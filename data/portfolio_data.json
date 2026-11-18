@@ -1,0 +1,219 @@
+{
+  "profile": {
+    "name": "Nethmi Umesha",
+    "role": "Associate Software Engineer",
+    "subRoles": [
+      "Full-Stack Developer",
+      "FinTech & SmartPOS Specialist",
+      "Java & Go Backend Engineer",
+      "Cloud & Security Builder"
+    ],
+    "location": "Matara, Sri Lanka",
+    "phone": "074 027 8183",
+    "phoneIntl": "+94740278183",
+    "email": "n.u.m.hewage@gmail.com",
+    "github": "https://github.com/hewageumesha",
+    "linkedin": "https://www.linkedin.com/in/nethmiumesha",
+    "bio": "Motivated Information and Communication Technology undergraduate with 6 months of hands-on internship experience as a Full Stack Developer Intern at Epic Technology Group, working with the Point of Sale (POS) team. Experienced in full-stack software development using Java, Go, React, Flutter, SQL, and modern web technologies, with practical exposure to developing and maintaining enterprise-level applications.",
+    "education": {
+      "degree": "Bachelor of Information and Communication Technology Honours",
+      "institution": "University of Ruhuna",
+      "period": "2022 - Present",
+      "gpa": "3.15"
+    },
+    "currentCompany": "EPIC Technology Group",
+    "stats": {
+      "enterpriseExperienceMonths": 6,
+      "featuredProjects": 7,
+      "certifications": 9,
+      "leadershipRoles": 6
+    }
+  },
+  "experience": [
+    {
+      "id": "epic-intern",
+      "company": "EPIC Technology Group",
+      "location": "Battaramulla, Sri Lanka",
+      "role": "Fullstack Developer Intern",
+      "team": "Point of Sale (POS) Team",
+      "period": "2026 May - Present",
+      "systems": [
+        {
+          "name": "EPIC Payment Inventory System (EPIS) – SmartPOS",
+          "technologies": ["Java", "Android SDK", "MVVM", "Room DB (SQLite)", "Bluetooth RFCOMM/SPP", "ISO 8583 (jPOS)", "RxJava", "Retrofit", "ZXing", "Verifone SDK", "Nexgo POS SDK"],
+          "contributions": [
+            "Engineered an end-to-end Android SmartPOS & Retail Inventory solution featuring real-time inventory tracking (SKU/barcode scanning, stock adjustments, purchase orders).",
+            "Architected POS cashiering and cart checkout flows with offline multi-terminal Bluetooth mesh synchronization.",
+            "Integrated secure ISO 8583 card payment processing (EMV Chip, Contactless NFC, Bank Card Discounts) across commercial Nexgo and Verifone POS hardware."
+          ]
+        },
+        {
+          "name": "PreveNet SoftNAC MONITOR",
+          "technologies": ["Java", "Spring Boot", "WebSockets", "JavaFX", "TCP/IP Sockets", "MySQL", "HSM Integration"],
+          "contributions": [
+            "Developed a real-time Network Access Control (SoftNAC) monitoring platform to monitor financial transaction switching and network telemetry.",
+            "Supervised host uplink connectivity and secure Hardware Security Module (HSM) states across banking enterprise systems."
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "epis-pos",
+      "title": "EPIC Payment Inventory System (EPIS) – SmartPOS",
+      "subtitle": "Enterprise Android SmartPOS & Retail Inventory Solution with ISO 8583 Banking Integration",
+      "category": "fintech",
+      "categoryLabel": "FinTech / Enterprise",
+      "type": "Enterprise Internship Project",
+      "technologies": ["Java", "Android SDK", "MVVM", "Room DB", "ISO 8583", "Bluetooth SPP", "RxJava", "Verifone/Nexgo SDKs"],
+      "description": "Android SmartPOS & Retail Inventory solution with real-time barcode tracking, offline Bluetooth mesh sync, and ISO 8583 banking card payment processing.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    },
+    {
+      "id": "beastfuel",
+      "title": "BEASTFUEL SUPPLEMENTS – E-Commerce Platform",
+      "subtitle": "Full-Stack Headless E-Commerce System with RBAC, 2FA & Row-Level Security",
+      "category": "fullstack",
+      "categoryLabel": "Full-Stack Web",
+      "type": "Individual Project / Ongoing",
+      "technologies": ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "PostgreSQL RLS", "Zustand", "TanStack Query"],
+      "description": "Full-stack fitness nutrition platform with product catalog, cart/checkout, RBAC & 2FA authentication, admin dashboard CRUD, and PostgreSQL Row-Level Security.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    },
+    {
+      "id": "aiesec",
+      "title": "AIESEC Member Management Platform",
+      "subtitle": "Enterprise Membership Administration & Role-Based Access Control System",
+      "category": "fullstack",
+      "categoryLabel": "Full-Stack Lead",
+      "type": "Group Project / Project Management Lead",
+      "technologies": ["React JS", "Spring Boot", "MySQL", "Tailwind CSS", "REST APIs", "Bcrypt"],
+      "description": "Secure member administration web application with email verification, Bcrypt password hashing, and hierarchical Role-Based Access Control.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    },
+    {
+      "id": "softnac",
+      "title": "PreveNet SoftNAC MONITOR",
+      "subtitle": "Real-time Network Access Control & Financial Transaction Switching Monitor",
+      "category": "fintech security",
+      "categoryLabel": "FinTech & Banking",
+      "type": "Epic Technology Group Project",
+      "technologies": ["Java", "Spring Boot", "WebSockets", "JavaFX", "TCP/IP Sockets", "MySQL", "HSM"],
+      "description": "Real-time Network Access Control monitoring platform tracking financial transaction switching, host uplink connectivity, and secure HSM integration across banking systems.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    },
+    {
+      "id": "cinema-scope",
+      "title": "CINEMA SCOPE – Movie REST API",
+      "subtitle": "High-Performance RESTful Microservice with Go & Gorilla Mux",
+      "category": "backend",
+      "categoryLabel": "Backend / Golang",
+      "type": "Personal Project",
+      "technologies": ["Go (Golang)", "Gorilla Mux", "REST API", "JSON", "Postman"],
+      "description": "High-performance RESTful API for managing movie datasets with full CRUD capabilities. Built with Go (Golang) and Gorilla Mux routing with Postman test suites.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    },
+    {
+      "id": "educipher",
+      "title": "EDUCIPHER – Educational Encryption System",
+      "subtitle": "Interactive Symmetric Encryption Suite with S-Box, P-Box & XOR Key Mixing",
+      "category": "security",
+      "categoryLabel": "Security & Systems",
+      "type": "Group Academic Project",
+      "technologies": ["Java", "S-Box", "P-Box Permutation", "XOR Key Mixing", "Cryptography"],
+      "description": "Lightweight encryption & decryption suite implementing S-box substitution, P-box permutation, and XOR key mixing with a 32-bit hexadecimal key.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    },
+    {
+      "id": "book-management",
+      "title": "Book Management RESTful System",
+      "subtitle": "Clean Architecture RESTful Web Service in Go with MySQL Integration",
+      "category": "backend",
+      "categoryLabel": "Backend / Golang",
+      "type": "Personal Project",
+      "technologies": ["Go (Golang)", "MySQL", "REST APIs", "Clean Architecture", "Postman"],
+      "description": "Production-structured RESTful service in Go with MySQL database integration, implementing full CRUD, clean architecture layers, and Postman API validation.",
+      "github": "https://github.com/hewageumesha",
+      "featured": true
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Aviatrix Certified Engineer (ACE) – Multicloud Network Associate",
+      "issuer": "Aviatrix",
+      "icon": "fa-cloud",
+      "color": "indigo"
+    },
+    {
+      "name": "Postman API Fundamentals Student Expert",
+      "issuer": "Postman",
+      "icon": "fa-paper-plane",
+      "color": "orange"
+    },
+    {
+      "name": "Trainee Full Stack Developer",
+      "issuer": "University of Moratuwa",
+      "icon": "fa-laptop-code",
+      "color": "cyan"
+    },
+    {
+      "name": "Certified Threat Intelligence & Governance Analyst (CTIGA)",
+      "issuer": "Red Team Leaders",
+      "icon": "fa-user-secret",
+      "color": "red"
+    },
+    {
+      "name": "AI/ML Engineer Certification",
+      "issuer": "SLIIT Faculty of Computing",
+      "icon": "fa-brain",
+      "color": "purple"
+    },
+    {
+      "name": "Software Engineer Skill Certification",
+      "issuer": "HackerRank",
+      "icon": "fa-code-compare",
+      "color": "emerald"
+    },
+    {
+      "name": "Understanding of Machine Learning",
+      "issuer": "AWS Training & Certifications",
+      "icon": "fa-aws",
+      "color": "amber"
+    },
+    {
+      "name": "Scrum Foundation Learner",
+      "issuer": "Certiprof",
+      "icon": "fa-arrows-spin",
+      "color": "blue"
+    },
+    {
+      "name": "Diploma in Application Development Using PHP and MySQL",
+      "issuer": "Alison",
+      "icon": "fa-database",
+      "color": "teal"
+    }
+  ],
+  "referees": [
+    {
+      "name": "R.D.N. Shakya",
+      "title": "Lecturer (Probationary)",
+      "department": "Department of ICT, Faculty of Technology",
+      "institution": "University of Ruhuna, Sri Lanka",
+      "email": "shakya@ictec.ruh.ac.lk"
+    },
+    {
+      "name": "G.L. Ranasingha",
+      "title": "Solution Architecture",
+      "department": "EPIC Technology Group",
+      "institution": "Battaramulla, Sri Lanka",
+      "email": "gayan_r@epiclanka.net"
+    }
+  ]
+}

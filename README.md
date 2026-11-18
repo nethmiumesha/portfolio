@@ -1,91 +1,137 @@
-# 🚀 Nethmi Umesha – Professional Software Engineering Portfolio
+# 🚀 Nethmi Umesha – Professional Multi-Language Web Portfolio
 
-A modern, high-performance, responsive personal portfolio website engineered for **Nethmi Umesha**, Associate Software Engineer & Full-Stack Developer.
+A high-performance, modern, enterprise-grade developer portfolio engineered for **Nethmi Umesha**, Associate Software Engineer & Full-Stack Developer.
 
-Built with semantic **HTML5**, **Tailwind CSS**, **Vanilla JavaScript (ES6+)**, and **Glassmorphism design standards**. Fully responsive across smartphones, tablets, laptops, and ultra-wide displays.
-
----
-
-## 🌟 Key Features
-
-- 🌓 **Dynamic Dark / Light Mode**: Automatically detects OS preference with manual toggle and `localStorage` persistence.
-- ⚡ **Interactive Terminal & Live Stats**: Real-time stats counter displaying enterprise experience, projects delivered, certifications, and leadership roles.
-- 💳 **Enterprise FinTech Deep Dive**: Dedicated showcase of the **EPIS SmartPOS** (ISO 8583, Android SDK, Bluetooth Mesh, EMV/NFC) and **PreveNet SoftNAC** banking network monitoring solutions engineered at Epic Technology Group.
-- 🔍 **Interactive Project Filtering**: Filter projects smoothly across *All*, *FinTech & POS*, *Full-Stack Web*, *Backend & Go*, and *Security & Crypto*.
-- 📑 **Comprehensive Case Study Modals**: Modal dialogs for each project detailing the system overview, architecture challenges, technical solutions, and source code links.
-- 📄 **Direct Resume Download**: Integrated one-click download connecting directly to Nethmi's verified CV (`assets/Nethmi_Umesha_CV.pdf`).
-- 📋 **One-Click Clipboard Actions & Toast Alerts**: Instant copy buttons for Email (`n.u.m.hewage@gmail.com`) and Phone (`074 027 8183`) with animated toast feedback.
-- 🎓 **Verified Credentials & Leadership**: Showcase of 9 industry certifications (Aviatrix ACE, Postman Student Expert, Moratuwa Full Stack, CTIGA Threat Intelligence, etc.) and university leadership positions.
-- ✉️ **Interactive Contact Form**: Direct client-side message dispatcher pre-configured for email clients.
+This repository provides full-stack implementations in **Python 3** and **PHP 8**, alongside modern **Tailwind CSS & JavaScript**, completely configured for **100% FREE cloud hosting**.
 
 ---
 
-## 📁 Project Directory Structure
+## 🌟 Available Implementations
 
-```text
-d:\portfolio\
-├── index.html                   # Main semantic single-page application
-├── README.md                    # Documentation & deployment guide
-├── Nethmi Umesha.pdf            # Original resume document
-├── css\
-│   └── style.css                # Custom glassmorphism, animations, theme variables
-├── js\
-│   └── main.js                  # Modals, theme switcher, typing effect, counters, filtering
-└── assets\
-    └── Nethmi_Umesha_CV.pdf     # Optimized CV file for web downloads
-```
+| Technology | Entry File | Local Run Command | Best Free Host |
+| :--- | :--- | :--- | :--- |
+| **Python 3** (REST API & Web Server) | [`app.py`](file:///D:/portfolio/app.py) | `python app.py` | **Vercel** / **Render** / **PythonAnywhere** |
+| **PHP 8** (Dynamic Template & API) | [`index.php`](file:///D:/portfolio/index.php) | `php -S localhost:8000` | **InfinityFree** / **Render** |
+| **Static / JAMstack** | [`index.html`](file:///D:/portfolio/index.html) | Double-click or `python -m http.server 3000` | **GitHub Pages** / **Vercel** / **Netlify** |
+
+All implementations share the structured data stored in [`data/portfolio_data.json`](file:///D:/portfolio/data/portfolio_data.json).
 
 ---
 
-## 💻 How to View & Run Locally
+## 🛠️ How to Run Locally
 
-### Option 1: Direct Browser Launch
-Simply double-click on `index.html` in your file explorer, or right-click and choose **Open with > Google Chrome / Microsoft Edge / Brave / Firefox**.
-
-### Option 2: Using Python (Local Web Server)
-If you prefer running via a local HTTP server:
+### 1. Python 3 (Pure Standard Library - No Dependencies Needed)
 ```powershell
-python -m http.server 3000
+python app.py
 ```
-Then navigate to `http://localhost:3000` in your browser.
+- Open `http://localhost:5000` in your browser.
+- REST endpoints available:
+  - `GET /api/profile` - Profile information
+  - `GET /api/projects` - List of all projects (supports `?category=fintech`)
+  - `POST /api/contact` - Saves messages to `data/messages.json`
+  - `GET /download-cv` - Direct PDF resume download
+
+### 2. PHP 8 (Built-in Server)
+```powershell
+php -S localhost:8000
+```
+- Open `http://localhost:8000/index.php` in your browser.
 
 ---
 
-## 🚀 Deployment Guide (100% Free Hosting)
+## ☁️ Step-by-Step 100% FREE Hosting Guide
 
-### 1. GitHub Pages (Recommended)
-1. Initialize git in this directory (if not already done):
+Here are the top free hosting providers tested and pre-configured for this project:
+
+### 🥇 Option 1: Vercel (Recommended - Fastest & 100% Free Forever)
+*Best for Python Serverless or Static Web with instant global CDN and custom domain support.*
+
+1. **Push your code to GitHub**:
    ```bash
-   git init
    git add .
-   git commit -m "feat: initial commit of Nethmi Umesha portfolio"
-   ```
-2. Create a new repository on your GitHub account (`https://github.com/hewageumesha`), for example named `portfolio` or `hewageumesha.github.io`.
-3. Link and push your repository:
-   ```bash
-   git remote add origin https://github.com/hewageumesha/<repo-name>.git
+   git commit -m "feat: complete multi-language portfolio"
+   git remote add origin https://github.com/hewageumesha/portfolio.git
    git branch -M main
    git push -u origin main
    ```
-4. In GitHub, go to **Settings > Pages > Branch** and select `main` (root) then save. Your site will be live instantly!
+2. Go to **[vercel.com](https://vercel.com)** and sign up / sign in with your GitHub account.
+3. Click **"Add New" > "Project"** and select your `portfolio` repository.
+4. Click **"Deploy"**. The included [`vercel.json`](file:///D:/portfolio/vercel.json) automatically configures the Python serverless runtime and static files.
+5. Your portfolio is instantly live with a free `*.vercel.app` domain and free SSL!
 
-### 2. Vercel
-1. Install Vercel CLI or link through [vercel.com](https://vercel.com).
-2. Run:
+---
+
+### 🥈 Option 2: Render.com (100% Free Python Web Service)
+*Best if you want a dedicated Python web service running 24/7.*
+
+1. Push your repository to GitHub (same as above).
+2. Go to **[render.com](https://render.com)** and sign up for a free account.
+3. Click **"New +" > "Web Service"** and connect your GitHub repository.
+4. Configure:
+   - **Environment**: `Python 3`
+   - **Build Command**: `pip install -r requirements.txt` (or leave empty)
+   - **Start Command**: `python app.py`
+5. Click **"Create Web Service"**. Render will deploy it on a free URL (e.g. `nethmi-umesha.onrender.com`).
+
+---
+
+### 🥉 Option 3: GitHub Pages (100% Free Forever - Zero Setup)
+*Best for lightning-fast loading under your personal developer URL (`hewageumesha.github.io`).*
+
+1. Create a repository on GitHub named `portfolio` or `hewageumesha.github.io`.
+2. Push your code:
    ```bash
-   npx vercel
+   git push -u origin main
    ```
-3. Follow the on-screen prompts to deploy in seconds.
+3. In your GitHub repository:
+   - Go to **Settings** > **Pages**
+   - Under **Build and deployment > Branch**, choose `main` and root `/`
+   - Click **Save**
+4. Your website will be live in ~60 seconds at `https://hewageumesha.github.io/portfolio`!
 
-### 3. Netlify
-Drag and drop this entire folder (`d:\portfolio`) onto [Netlify Drop](https://app.netlify.com/drop).
+---
+
+### 🌐 Option 4: InfinityFree (100% Free for PHP & MySQL)
+*Best if you want to deploy the PHP version (`index.php`).*
+
+1. Register at **[infinityfree.net](https://www.infinityfree.com/)** (100% free, no credit card).
+2. Create a free account/subdomain.
+3. Open the **Online File Manager** and open the `htdocs` directory.
+4. Upload all files from this folder (`index.php`, `css/`, `js/`, `assets/`, `data/`).
+5. Your PHP portfolio is live immediately!
+
+---
+
+## 📁 Repository Structure
+
+```text
+d:\portfolio\
+├── app.py                       # Python 3 Web Server & REST API
+├── index.php                    # Dynamic PHP 8 Portfolio Template
+├── index.html                   # Static HTML5 / Tailwind Web App
+├── vercel.json                  # Vercel Zero-Config deployment
+├── Procfile                     # Render / Railway deployment
+├── requirements.txt             # Python dependencies
+├── api/
+│   ├── index.py                 # Vercel Serverless Python entrypoint
+│   └── contact.php              # PHP Contact form API handler
+├── data/
+│   ├── portfolio_data.json      # Single source of truth for all data
+│   └── messages.json            # Contact messages received
+├── css/
+│   └── style.css                # Glassmorphism & responsive styles
+├── js/
+│   └── main.js                  # Modals, filtering, theme toggle, API handler
+└── assets/
+    └── Nethmi_Umesha_CV.pdf     # Optimized PDF CV
+```
 
 ---
 
 ## 👤 Profile Summary
 
 - **Name**: Nethmi Umesha
-- **Role**: Associate Software Engineer / Full-Stack Developer
+- **Role**: Associate Software Engineer
 - **Alma Mater**: University of Ruhuna (BICT Hons, GPA 3.15)
 - **Enterprise Experience**: Epic Technology Group (Fullstack Developer Intern - POS Team)
 - **Email**: [n.u.m.hewage@gmail.com](mailto:n.u.m.hewage@gmail.com)

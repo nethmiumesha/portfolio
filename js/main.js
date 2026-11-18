@@ -519,16 +519,32 @@ function initContactForm() {
       return;
     }
 
-    // Prepare mailto link
-    const mailtoUrl = `mailto:n.u.m.hewage@gmail.com?subject=${encodeURIComponent(
-      subject || `Portfolio Inquiry from ${name}`
-    )}&body=${encodeURIComponent(`Hi Nethmi,\n\n${message}\n\nFrom: ${name} (${email})`)}`;
+    // Attempt POST to backend API (Python or PHP backend)
+    const payload = { name, email, subject, message };
+    const apiEndpoint = window.location.pathname.endsWith('.php') ? 'api/contact.php' : '/api/contact';
 
-    // Open mail client
-    window.location.href = mailtoUrl;
-
-    showToast('✉️ Opening your email client to send message to Nethmi!');
-    form.reset();
+    fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(res => {
+      if (res.ok) return res.json();
+      throw new Error('API unavailable, falling back to mail client');
+    })
+    .then(data => {
+      showToast(`✅ ${data.message || 'Message sent successfully!'}`);
+      form.reset();
+    })
+    .catch(() => {
+      // Fallback: Launch native email client
+      const mailtoUrl = `mailto:n.u.m.hewage@gmail.com?subject=${encodeURIComponent(
+        subject || `Portfolio Inquiry from ${name}`
+      )}&body=${encodeURIComponent(`Hi Nethmi,\n\n${message}\n\nFrom: ${name} (${email})`)}`;
+      window.location.href = mailtoUrl;
+      showToast('✉️ Opening email client to send message to Nethmi!');
+      form.reset();
+    });
   });
 }
 

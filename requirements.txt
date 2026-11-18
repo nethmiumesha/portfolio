@@ -1,0 +1,4 @@
+# Python Web Portfolio Requirements
+# App runs out-of-the-box on standard library!
+# Optional production WSGI server for cloud hosts:
+gunicorn>=21.2.0
