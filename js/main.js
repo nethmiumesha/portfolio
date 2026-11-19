@@ -4,16 +4,27 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
-  initTypingEffect();
-  initMobileNav();
-  initScrollSpy();
-  initCounters();
-  initProjectFiltering();
-  initProjectModals();
-  initContactForm();
-  initClipboardActions();
-  initScrollAnimations();
+  const initSteps = [
+    ['Theme', initTheme],
+    ['TypingEffect', initTypingEffect],
+    ['MobileNav', initMobileNav],
+    ['ScrollSpy', initScrollSpy],
+    ['Counters', initCounters],
+    ['ProjectFiltering', initProjectFiltering],
+    ['ProjectModals', initProjectModals],
+    ['ContactForm', initContactForm],
+    ['ClipboardActions', initClipboardActions],
+    ['ScrollAnimations', initScrollAnimations],
+    ['OwnerPrivateMode', initOwnerPrivateMode]
+  ];
+
+  initSteps.forEach(([name, fn]) => {
+    try {
+      if (typeof fn === 'function') fn();
+    } catch (err) {
+      console.error(`[Error in ${name}]:`, err);
+    }
+  });
 });
 
 /* ==========================================================================
@@ -215,7 +226,6 @@ function initCounters() {
    ========================================================================== */
 function initProjectFiltering() {
   const filterButtons = document.querySelectorAll('.filter-btn');
-  const projectCards = document.querySelectorAll('.project-card');
 
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -224,9 +234,11 @@ function initProjectFiltering() {
       btn.classList.add('active');
 
       const filter = btn.getAttribute('data-filter');
+      const projectCards = document.querySelectorAll('.project-card');
 
       projectCards.forEach(card => {
-        const categories = card.getAttribute('data-category').split(' ');
+        const categoryAttr = card.getAttribute('data-category') || '';
+        const categories = categoryAttr.split(' ');
         
         if (filter === 'all' || categories.includes(filter)) {
           card.style.display = 'flex';
@@ -423,7 +435,16 @@ function initProjectModals() {
   const modalSolutions = document.getElementById('modal-solutions');
   const modalGithubLink = document.getElementById('modal-github');
 
-  const detailButtons = document.querySelectorAll('.open-case-study');
+  // Support both pre-rendered and dynamically injected case study buttons
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.open-case-study');
+    if (btn) {
+      const projectId = btn.getAttribute('data-project');
+      if (projectId) {
+        openModal(projectId);
+      }
+    }
+  });
 
   function openModal(projectId) {
     const data = projectDetailsData[projectId];
@@ -481,14 +502,6 @@ function initProjectModals() {
     modal.classList.remove('flex');
     document.body.style.overflow = '';
   }
-
-  detailButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const projectId = btn.getAttribute('data-project');
-      openModal(projectId);
-    });
-  });
 
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
   if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
@@ -596,21 +609,872 @@ function showToast(message, type = 'info') {
 }
 
 /* ==========================================================================
-   10. Scroll Reveal Animations
+   10. Scroll Reveal Animations (Ensure all sections are 100% visible)
    ========================================================================== */
 function initScrollAnimations() {
   const reveals = document.querySelectorAll('.reveal');
+  reveals.forEach(el => el.classList.add('active'));
+}
 
-  function checkReveal() {
-    const triggerBottom = window.innerHeight * 0.9;
-    reveals.forEach(element => {
-      const elementTop = element.getBoundingClientRect().top;
-      if (elementTop < triggerBottom) {
-        element.classList.add('active');
+/* ==========================================================================
+   11. Discreet Portfolio Owner / Private Mode System
+   - Completely invisible to public visitors (no lock icons or admin banners)
+   - Unlocked via URL: ?secret=umesha2026 (or ?key=umesha2026)
+   - Or by triple-clicking "Nethmi Umesha" in the footer (or Ctrl+Shift+U)
+   - Saves authentication securely in localStorage
+   - Renders private projects & experiences from data/private_data.json
+   ========================================================================== */
+function initOwnerPrivateMode() {
+  const modal = document.getElementById('owner-auth-modal');
+  const authForm = document.getElementById('owner-auth-form');
+  const passcodeInput = document.getElementById('owner-passcode-input');
+  const authError = document.getElementById('owner-auth-error');
+  const closeBtn = document.getElementById('owner-auth-close');
+  const cancelBtn = document.getElementById('owner-auth-cancel');
+  const secretTrigger = document.getElementById('owner-secret-trigger');
+  const statusBadge = document.getElementById('owner-status-badge');
+
+  function openAuthModal() {
+    if (!modal) return;
+    if (authError) authError.classList.add('hidden');
+    if (passcodeInput) passcodeInput.value = '';
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      if (passcodeInput) passcodeInput.focus();
+    }, 100);
+  }
+
+  function closeAuthModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    if (authError) authError.classList.add('hidden');
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeAuthModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeAuthModal);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeAuthModal();
+    });
+  }
+
+  // Secret Trigger 1: Triple-click footer copyright name
+  if (secretTrigger) {
+    let clickCount = 0;
+    let clickTimer = null;
+    secretTrigger.addEventListener('click', () => {
+      clickCount++;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        clickCount = 0;
+      }, 700);
+
+      if (clickCount >= 3) {
+        clickCount = 0;
+        openAuthModal();
       }
     });
   }
 
-  window.addEventListener('scroll', checkReveal);
-  checkReveal(); // Initial trigger
+  // Secret Trigger 2: Keyboard shortcut Ctrl + Shift + U
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'U' || e.key === 'u')) {
+      e.preventDefault();
+      openAuthModal();
+    }
+  });
+
+  // Check URL parameters for initial unlock (?secret=... or ?key=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlKey = urlParams.get('secret') || urlParams.get('key') || urlParams.get('admin');
+  if (urlKey) {
+    localStorage.setItem('portfolio_owner_key', urlKey.trim());
+    // Discreetly scrub the secret key from the address bar so screen visitors don't see it
+    const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + window.location.hash;
+    window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
+  }
+
+  // Verify and fetch private data
+  async function fetchPrivateData(passcode) {
+    if (!passcode) return null;
+
+    let baseData = null;
+
+    try {
+      // 1. Try secure Python backend API endpoint
+      const apiRes = await fetch(`/api/private-data?key=${encodeURIComponent(passcode)}`);
+      if (apiRes.ok) {
+        baseData = await apiRes.json();
+      }
+    } catch (_) {
+      // Fallback for direct static hosting
+    }
+
+    if (!baseData) {
+      try {
+        // 2. Direct static JSON fetch fallback
+        const staticRes = await fetch('data/private_data.json');
+        if (staticRes.ok) {
+          const json = await staticRes.json();
+          if (json.secretKey && json.secretKey.trim() === passcode.trim()) {
+            baseData = json;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!baseData) {
+      // 3. Embedded Script Fallback (for file:/// opening without any server)
+      if (window.__EMBEDDED_PRIVATE_DATA__) {
+        const emb = window.__EMBEDDED_PRIVATE_DATA__;
+        if (emb.secretKey && emb.secretKey.trim() === passcode.trim()) {
+          baseData = JSON.parse(JSON.stringify(emb));
+        }
+      }
+    }
+
+    if (!baseData) return null;
+
+    // Merge with any custom entries saved by the on-screen editor
+    try {
+      const customSaved = localStorage.getItem('portfolio_custom_private_entries');
+      if (customSaved) {
+        const parsed = JSON.parse(customSaved);
+        if (Array.isArray(parsed.privateProjects)) {
+          parsed.privateProjects.forEach(p => {
+            if (!baseData.privateProjects.some(existing => existing.id === p.id)) {
+              baseData.privateProjects.push(p);
+            }
+          });
+        }
+        if (Array.isArray(parsed.privateExperiences)) {
+          parsed.privateExperiences.forEach(e => {
+            if (!baseData.privateExperiences.some(existing => existing.systemName === e.systemName)) {
+              baseData.privateExperiences.push(e);
+            }
+          });
+        }
+      }
+    } catch (e) {
+      console.warn('Custom storage merge error:', e);
+    }
+
+    return baseData;
+  }
+
+  // Render private projects & experiences
+  function renderPrivateEntries(data) {
+    if (!data || window.__privateEntriesInjected) return;
+    window.__privateEntriesInjected = true;
+
+    // 1. Inject Private Projects into Grid
+    const projectsGrid = document.getElementById('projects-grid');
+    if (projectsGrid && Array.isArray(data.privateProjects)) {
+      // Add Editor Action Banner at the top of Projects section
+      const actionBanner = document.createElement('div');
+      actionBanner.className = 'col-span-full mb-2 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between flex-wrap gap-3';
+      actionBanner.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-lock-open text-xs"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-300 font-mono">Owner Mode Active</div>
+            <div class="text-[11px] text-slate-300">Confidential projects & details are now visible to you.</div>
+          </div>
+        </div>
+        <button id="open-editor-banner-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-amber-500/20 cursor-pointer">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add Project / Details (Editor)</span>
+        </button>
+      `;
+      projectsGrid.prepend(actionBanner);
+
+      const openEditorBtn = document.getElementById('open-editor-banner-btn');
+      if (openEditorBtn) {
+        openEditorBtn.addEventListener('click', () => openEditorForAdd('project'));
+      }
+
+      data.privateProjects.forEach(proj => {
+        // Register into modal dataset
+        projectDetailsData[proj.id] = proj;
+
+        const card = document.createElement('div');
+        card.id = `card-${proj.id}`;
+        card.className = 'project-card glass rounded-2xl p-6 glow-card flex flex-col justify-between border-2 border-amber-500/30 bg-amber-500/[0.03] transition-all duration-300';
+        card.setAttribute('data-category', proj.category || 'fintech');
+
+        const badgesHtml = (proj.technologies || [])
+          .map(t => `<span class="tech-badge text-xs">${t}</span>`)
+          .join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono font-semibold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20 flex items-center gap-1.5">
+                <i class="fa-solid fa-lock text-[10px]"></i> ${proj.categoryLabel || 'Confidential Project'}
+              </span>
+              <span class="text-xs text-slate-500 font-medium">${proj.company || 'Enterprise'}</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+              ${proj.title}
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 line-clamp-3">
+              ${proj.description}
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-6">
+              ${badgesHtml}
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+            <button type="button" class="open-case-study text-xs font-semibold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 transition-colors" data-project="${proj.id}">
+              <span>View Case Study</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" class="edit-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${proj.id}" title="Edit this project">
+                <i class="fa-solid fa-pen text-[10px]"></i>
+                <span class="hidden sm:inline">Edit</span>
+              </button>
+              <button type="button" class="delete-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${proj.id}" title="Delete this project">
+                <i class="fa-solid fa-trash text-[10px]"></i>
+                <span class="hidden sm:inline">Delete</span>
+              </button>
+              <span class="text-[11px] font-mono text-amber-500/80 flex items-center gap-1 ml-0.5">
+                <i class="fa-solid fa-user-shield text-[10px]"></i>
+              </span>
+            </div>
+          </div>
+        `;
+
+        // Prepend after the action banner
+        actionBanner.after(card);
+      });
+    }
+
+    // 2. Inject Private Experience Systems into Timeline
+    const experienceContainer = document.getElementById('enterprise-systems-container');
+    if (experienceContainer && Array.isArray(data.privateExperiences)) {
+      const expBanner = document.createElement('div');
+      expBanner.className = 'mb-4 flex items-center justify-between p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex-wrap gap-2';
+      expBanner.innerHTML = `
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-lock text-xs text-amber-400"></i>
+          <span class="text-xs font-bold font-mono">Confidential Enterprise Systems</span>
+        </div>
+        <button id="open-exp-editor-btn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-md shadow-amber-500/20 cursor-pointer">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span>Add System (Editor)</span>
+        </button>
+      `;
+      experienceContainer.prepend(expBanner);
+
+      const openExpBtn = document.getElementById('open-exp-editor-btn');
+      if (openExpBtn) {
+        openExpBtn.addEventListener('click', () => openEditorForAdd('experience'));
+      }
+
+      data.privateExperiences.forEach(exp => {
+        const expId = exp.id || exp.systemName;
+        const card = document.createElement('div');
+        card.id = `exp-${expId.replace(/\s+/g, '-').toLowerCase()}`;
+        card.className = 'private-exp-card bg-amber-500/[0.03] dark:bg-amber-500/[0.04] p-6 rounded-xl border border-amber-500/30 transition-all';
+
+        const techBadgesHtml = (exp.technologies || [])
+          .map(t => `<span class="tech-badge">${t}</span>`)
+          .join('');
+
+        const bulletsHtml = (exp.contributions || [])
+          .map(b => `
+            <li class="flex items-start gap-2.5">
+              <i class="fa-solid fa-shield-halved text-amber-500 mt-1 flex-shrink-0 text-xs"></i>
+              <span>${b}</span>
+            </li>
+          `)
+          .join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <span class="text-xs font-mono font-semibold text-amber-500 uppercase flex items-center gap-1.5">
+                <i class="fa-solid fa-lock text-[10px]"></i> ${exp.categoryTag || 'Confidential Enterprise Project'}
+              </span>
+              <h5 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                ${exp.systemName}
+              </h5>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
+                ${exp.period || ''}
+              </span>
+              <button type="button" class="edit-private-exp-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${expId}" title="Edit this experience">
+                <i class="fa-solid fa-pen text-[10px]"></i>
+                <span class="hidden sm:inline">Edit</span>
+              </button>
+              <button type="button" class="delete-private-exp-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${expId}" title="Delete this experience">
+                <i class="fa-solid fa-trash text-[10px]"></i>
+                <span class="hidden sm:inline">Delete</span>
+              </button>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${techBadgesHtml}
+          </div>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+            ${bulletsHtml}
+          </ul>
+        `;
+
+        experienceContainer.appendChild(card);
+      });
+    }
+
+    // 3. Render discrete owner status toggle in the footer
+    if (statusBadge) {
+      statusBadge.innerHTML = `
+        <button id="lock-owner-mode-btn" type="button" class="ml-2 inline-flex items-center gap-1.5 text-xs font-mono text-amber-500/90 hover:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/20 transition-all cursor-pointer" title="Owner Mode Active. Click to lock and view public profile.">
+          <i class="fa-solid fa-lock text-[10px]"></i>
+          <span>Owner Mode Active (Click to Lock)</span>
+        </button>
+      `;
+
+      const lockBtn = document.getElementById('lock-owner-mode-btn');
+      if (lockBtn) {
+        lockBtn.addEventListener('click', () => {
+          localStorage.removeItem('portfolio_owner_key');
+          window.location.reload();
+        });
+      }
+    }
+  }
+
+  // Visual Content Editor Handling (Full Add / Edit / Delete CRUD)
+  const editorModal = document.getElementById('owner-editor-modal');
+  const editorCloseBtn = document.getElementById('editor-modal-close');
+  const editorCancelBtn = document.getElementById('editor-modal-cancel');
+  const editorForm = document.getElementById('owner-editor-form');
+  const typeRadios = document.querySelectorAll('input[name="entryType"]');
+  const projectFields = document.getElementById('project-fields');
+  const experienceFields = document.getElementById('experience-fields');
+
+  let currentEditingId = null;
+  let currentEditingType = 'project';
+
+  function openEditorModal() {
+    if (!editorModal) return;
+    editorModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeEditorModal() {
+    if (!editorModal) return;
+    editorModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    currentEditingId = null;
+  }
+
+  function openEditorForAdd(type = 'project') {
+    currentEditingId = null;
+    currentEditingType = type;
+    if (editorForm) editorForm.reset();
+
+    const titleEl = document.getElementById('editor-modal-title');
+    const submitBtnText = document.getElementById('editor-submit-btn-text');
+    if (titleEl) titleEl.textContent = type === 'project' ? 'Add New Project' : 'Add Experience System';
+    if (submitBtnText) submitBtnText.textContent = 'Add to Portfolio';
+
+    const radio = document.querySelector(`input[name="entryType"][value="${type}"]`);
+    if (radio) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change'));
+    }
+
+    openEditorModal();
+  }
+
+  if (editorCloseBtn) editorCloseBtn.addEventListener('click', closeEditorModal);
+  if (editorCancelBtn) editorCancelBtn.addEventListener('click', closeEditorModal);
+  if (editorModal) {
+    editorModal.addEventListener('click', (e) => {
+      if (e.target === editorModal) closeEditorModal();
+    });
+  }
+
+  typeRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      if (radio.value === 'project') {
+        if (projectFields) projectFields.classList.remove('hidden');
+        if (experienceFields) experienceFields.classList.add('hidden');
+      } else {
+        if (projectFields) projectFields.classList.add('hidden');
+        if (experienceFields) experienceFields.classList.remove('hidden');
+      }
+    });
+  });
+
+  // Delegated event listener for Edit & Delete buttons on cards
+  document.addEventListener('click', async (e) => {
+    // 1. Edit Private Project
+    const editProjBtn = e.target.closest('.edit-private-project-btn');
+    if (editProjBtn) {
+      const projId = editProjBtn.getAttribute('data-id');
+      const proj = projectDetailsData[projId];
+      if (!proj) return;
+
+      currentEditingId = projId;
+      currentEditingType = 'project';
+
+      const titleEl = document.getElementById('editor-modal-title');
+      const submitBtnText = document.getElementById('editor-submit-btn-text');
+      if (titleEl) titleEl.textContent = 'Edit Project';
+      if (submitBtnText) submitBtnText.textContent = 'Save Changes';
+
+      const radio = document.querySelector('input[name="entryType"][value="project"]');
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+      }
+
+      document.getElementById('editor-proj-title').value = proj.title || '';
+      document.getElementById('editor-proj-category').value = proj.category || 'fintech';
+      document.getElementById('editor-proj-company').value = proj.company || '';
+      document.getElementById('editor-proj-tech').value = (proj.technologies || []).join(', ');
+      document.getElementById('editor-proj-desc').value = proj.description || '';
+      document.getElementById('editor-proj-overview').value = proj.overview || '';
+      document.getElementById('editor-proj-challenges').value = (proj.challenges || []).join('\n');
+      document.getElementById('editor-proj-solutions').value = (proj.solutions || []).join('\n');
+
+      openEditorModal();
+      return;
+    }
+
+    // 2. Delete Private Project
+    const deleteProjBtn = e.target.closest('.delete-private-project-btn');
+    if (deleteProjBtn) {
+      const projId = deleteProjBtn.getAttribute('data-id');
+      if (!confirm('Are you sure you want to delete this project?')) return;
+      await deletePrivateEntry('project', projId);
+      return;
+    }
+
+    // 3. Edit Private Experience
+    const editExpBtn = e.target.closest('.edit-private-exp-btn');
+    if (editExpBtn) {
+      const expId = editExpBtn.getAttribute('data-id');
+      const expCard = editExpBtn.closest('.private-exp-card');
+      const expName = expCard ? expCard.querySelector('h5')?.textContent?.trim() : expId;
+
+      currentEditingId = expId;
+      currentEditingType = 'experience';
+
+      const titleEl = document.getElementById('editor-modal-title');
+      const submitBtnText = document.getElementById('editor-submit-btn-text');
+      if (titleEl) titleEl.textContent = 'Edit Experience System';
+      if (submitBtnText) submitBtnText.textContent = 'Save Changes';
+
+      const radio = document.querySelector('input[name="entryType"][value="experience"]');
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+      }
+
+      document.getElementById('editor-exp-name').value = expName || '';
+      const periodEl = expCard ? expCard.querySelector('.font-mono') : null;
+      document.getElementById('editor-exp-period').value = periodEl ? periodEl.textContent.trim() : '';
+      const techBadges = expCard ? Array.from(expCard.querySelectorAll('.tech-badge')).map(s => s.textContent.trim()) : [];
+      document.getElementById('editor-exp-tech').value = techBadges.join(', ');
+      const bullets = expCard ? Array.from(expCard.querySelectorAll('li span')).map(s => s.textContent.trim()) : [];
+      document.getElementById('editor-exp-bullets').value = bullets.join('\n');
+
+      openEditorModal();
+      return;
+    }
+
+    // 4. Delete Private Experience
+    const deleteExpBtn = e.target.closest('.delete-private-exp-btn');
+    if (deleteExpBtn) {
+      const expId = deleteExpBtn.getAttribute('data-id');
+      if (!confirm('Are you sure you want to delete this experience entry?')) return;
+      await deletePrivateEntry('experience', expId);
+      return;
+    }
+  });
+
+  // Delete helper function
+  async function deletePrivateEntry(type, id) {
+    const key = localStorage.getItem('portfolio_owner_key') || 'umesha2026';
+    let currentData = await fetchPrivateData(key);
+    if (!currentData) return;
+
+    if (type === 'project') {
+      currentData.privateProjects = (currentData.privateProjects || []).filter(p => p.id !== id);
+      delete projectDetailsData[id];
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.95)';
+        setTimeout(() => card.remove(), 250);
+      }
+    } else {
+      currentData.privateExperiences = (currentData.privateExperiences || []).filter(e => (e.id !== id && e.systemName !== id));
+      const card = document.getElementById(`exp-${id.replace(/\s+/g, '-').toLowerCase()}`) || document.querySelector(`[data-id="${id}"]`)?.closest('.private-exp-card');
+      if (card) {
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.95)';
+        setTimeout(() => card.remove(), 250);
+      }
+    }
+
+    // Update localStorage
+    localStorage.setItem('portfolio_custom_private_entries', JSON.stringify(currentData));
+
+    // Update backend API
+    try {
+      await fetch('/api/save-private', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key, action: 'delete', id })
+      });
+    } catch (_) {}
+
+    showToast(`🗑️ ${type === 'project' ? 'Project' : 'Experience'} deleted successfully.`);
+  }
+
+  // Handle Form Submission (Add OR Edit)
+  if (editorForm) {
+    editorForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.querySelector('input[name="entryType"]:checked')?.value || 'project';
+      const key = localStorage.getItem('portfolio_owner_key') || 'umesha2026';
+
+      let currentData = await fetchPrivateData(key) || {
+        secretKey: key,
+        privateProjects: [],
+        privateExperiences: []
+      };
+
+      const isEditing = Boolean(currentEditingId);
+
+      if (type === 'project') {
+        const title = document.getElementById('editor-proj-title').value.trim();
+        const category = document.getElementById('editor-proj-category').value;
+        const company = document.getElementById('editor-proj-company').value.trim() || 'Enterprise';
+        const techStr = document.getElementById('editor-proj-tech').value.trim();
+        const desc = document.getElementById('editor-proj-desc').value.trim();
+        const overview = document.getElementById('editor-proj-overview').value.trim() || desc;
+        const challengesStr = document.getElementById('editor-proj-challenges').value.trim();
+        const solutionsStr = document.getElementById('editor-proj-solutions').value.trim();
+
+        const projId = isEditing ? currentEditingId : ('proj-' + Date.now());
+        const technologies = techStr ? techStr.split(',').map(t => t.trim()).filter(Boolean) : ['Java'];
+        const challenges = challengesStr ? challengesStr.split('\n').map(s => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [];
+        const solutions = solutionsStr ? solutionsStr.split('\n').map(s => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [];
+
+        const categoryLabels = {
+          fintech: 'FinTech / SmartPOS',
+          fullstack: 'Full-Stack Web',
+          backend: 'Backend & Systems',
+          security: 'Security & Systems'
+        };
+
+        const projectPayload = {
+          id: projId,
+          title,
+          subtitle: company,
+          category,
+          categoryLabel: categoryLabels[category] || 'Specialized Project',
+          company,
+          technologies,
+          description: desc,
+          overview,
+          challenges,
+          solutions,
+          badges: technologies,
+          links: { github: null, demo: null }
+        };
+
+        if (isEditing) {
+          const idx = currentData.privateProjects.findIndex(p => p.id === projId);
+          if (idx >= 0) currentData.privateProjects[idx] = projectPayload;
+          else currentData.privateProjects.unshift(projectPayload);
+        } else {
+          currentData.privateProjects.unshift(projectPayload);
+        }
+
+        projectDetailsData[projId] = projectPayload;
+        localStorage.setItem('portfolio_custom_private_entries', JSON.stringify(currentData));
+
+        try {
+          await fetch('/api/save-private', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key, project: projectPayload })
+          });
+        } catch (_) {}
+
+        // Update or inject card in DOM
+        const badgesHtml = technologies.map(t => `<span class="tech-badge text-xs">${t}</span>`).join('');
+        let existingCard = document.getElementById(`card-${projId}`);
+
+        if (existingCard) {
+          existingCard.setAttribute('data-category', category);
+          existingCard.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono font-semibold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20 flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock text-[10px]"></i> ${projectPayload.categoryLabel}
+                </span>
+                <span class="text-xs text-slate-500 font-medium">${company}</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                ${title}
+              </h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 line-clamp-3">
+                ${desc}
+              </p>
+              <div class="flex flex-wrap gap-1.5 mb-6">
+                ${badgesHtml}
+              </div>
+            </div>
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+              <button type="button" class="open-case-study text-xs font-semibold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 transition-colors" data-project="${projId}">
+                <span>View Case Study</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="edit-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${projId}" title="Edit this project">
+                  <i class="fa-solid fa-pen text-[10px]"></i>
+                  <span class="hidden sm:inline">Edit</span>
+                </button>
+                <button type="button" class="delete-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${projId}" title="Delete this project">
+                  <i class="fa-solid fa-trash text-[10px]"></i>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+                <span class="text-[11px] font-mono text-amber-500/80 flex items-center gap-1 ml-0.5">
+                  <i class="fa-solid fa-user-shield text-[10px]"></i>
+                </span>
+              </div>
+            </div>
+          `;
+        } else {
+          const projectsGrid = document.getElementById('projects-grid');
+          const actionBanner = document.getElementById('open-editor-banner-btn')?.closest('div');
+          if (projectsGrid) {
+            const card = document.createElement('div');
+            card.id = `card-${projId}`;
+            card.className = 'project-card glass rounded-2xl p-6 glow-card flex flex-col justify-between border-2 border-amber-500/30 bg-amber-500/[0.03] transition-all duration-300';
+            card.setAttribute('data-category', category);
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-mono font-semibold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20 flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock text-[10px]"></i> ${projectPayload.categoryLabel}
+                  </span>
+                  <span class="text-xs text-slate-500 font-medium">${company}</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                  ${title}
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 line-clamp-3">
+                  ${desc}
+                </p>
+                <div class="flex flex-wrap gap-1.5 mb-6">
+                  ${badgesHtml}
+                </div>
+              </div>
+              <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                <button type="button" class="open-case-study text-xs font-semibold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 transition-colors" data-project="${projId}">
+                  <span>View Case Study</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="edit-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${projId}" title="Edit this project">
+                    <i class="fa-solid fa-pen text-[10px]"></i>
+                    <span class="hidden sm:inline">Edit</span>
+                  </button>
+                  <button type="button" class="delete-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${projId}" title="Delete this project">
+                    <i class="fa-solid fa-trash text-[10px]"></i>
+                    <span class="hidden sm:inline">Delete</span>
+                  </button>
+                  <span class="text-[11px] font-mono text-amber-500/80 flex items-center gap-1 ml-0.5">
+                    <i class="fa-solid fa-user-shield text-[10px]"></i>
+                  </span>
+                </div>
+              </div>
+            `;
+            if (actionBanner) actionBanner.after(card);
+            else projectsGrid.prepend(card);
+          }
+        }
+
+        showToast(isEditing ? '✏️ Project updated successfully!' : '🎉 Project added successfully!');
+      } else {
+        // Experience submission (Add or Edit)
+        const name = document.getElementById('editor-exp-name').value.trim();
+        const period = document.getElementById('editor-exp-period').value.trim() || 'Recent';
+        const tag = document.getElementById('editor-exp-tag').value.trim() || 'Confidential Work';
+        const techStr = document.getElementById('editor-exp-tech').value.trim();
+        const bulletsStr = document.getElementById('editor-exp-bullets').value.trim();
+
+        const expId = isEditing ? currentEditingId : name;
+        const technologies = techStr ? techStr.split(',').map(t => t.trim()).filter(Boolean) : [];
+        const contributions = bulletsStr ? bulletsStr.split('\n').map(s => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [];
+
+        const expPayload = {
+          id: expId,
+          company: 'EPIC Technology Group',
+          systemName: name,
+          categoryTag: tag,
+          period,
+          technologies,
+          contributions
+        };
+
+        if (isEditing) {
+          const idx = currentData.privateExperiences.findIndex(e => (e.id === expId || e.systemName === expId));
+          if (idx >= 0) currentData.privateExperiences[idx] = expPayload;
+          else currentData.privateExperiences.unshift(expPayload);
+        } else {
+          currentData.privateExperiences.unshift(expPayload);
+        }
+
+        localStorage.setItem('portfolio_custom_private_entries', JSON.stringify(currentData));
+
+        try {
+          await fetch('/api/save-private', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key, experience: expPayload })
+          });
+        } catch (_) {}
+
+        const expContainer = document.getElementById('enterprise-systems-container');
+        const cardId = `exp-${expId.replace(/\s+/g, '-').toLowerCase()}`;
+        const existingExpCard = document.getElementById(cardId);
+        const techBadgesHtml = technologies.map(t => `<span class="tech-badge">${t}</span>`).join('');
+        const bulletsHtml = contributions.map(b => `
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-shield-halved text-amber-500 mt-1 flex-shrink-0 text-xs"></i>
+            <span>${b}</span>
+          </li>
+        `).join('');
+
+        if (existingExpCard) {
+          existingExpCard.innerHTML = `
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <span class="text-xs font-mono font-semibold text-amber-500 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock text-[10px]"></i> ${tag}
+                </span>
+                <h5 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                  ${name}
+                </h5>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
+                  ${period}
+                </span>
+                <button type="button" class="edit-private-exp-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${expId}" title="Edit this experience">
+                  <i class="fa-solid fa-pen text-[10px]"></i>
+                  <span class="hidden sm:inline">Edit</span>
+                </button>
+                <button type="button" class="delete-private-exp-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${expId}" title="Delete this experience">
+                  <i class="fa-solid fa-trash text-[10px]"></i>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              ${techBadgesHtml}
+            </div>
+            <ul class="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              ${bulletsHtml}
+            </ul>
+          `;
+        } else if (expContainer) {
+          const card = document.createElement('div');
+          card.id = cardId;
+          card.className = 'private-exp-card bg-amber-500/[0.03] dark:bg-amber-500/[0.04] p-6 rounded-xl border border-amber-500/30 transition-all';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <span class="text-xs font-mono font-semibold text-amber-500 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock text-[10px]"></i> ${tag}
+                </span>
+                <h5 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                  ${name}
+                </h5>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
+                  ${period}
+                </span>
+                <button type="button" class="edit-private-exp-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${expId}" title="Edit this experience">
+                  <i class="fa-solid fa-pen text-[10px]"></i>
+                  <span class="hidden sm:inline">Edit</span>
+                </button>
+                <button type="button" class="delete-private-exp-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${expId}" title="Delete this experience">
+                  <i class="fa-solid fa-trash text-[10px]"></i>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              ${techBadgesHtml}
+            </div>
+            <ul class="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              ${bulletsHtml}
+            </ul>
+          `;
+          expContainer.prepend(card);
+        }
+
+        showToast(isEditing ? '✏️ Experience updated successfully!' : '🎉 Experience entry added successfully!');
+      }
+
+      closeEditorModal();
+      editorForm.reset();
+    });
+  }
+
+  // Check saved key on page load
+  const savedKey = localStorage.getItem('portfolio_owner_key');
+  if (savedKey) {
+    fetchPrivateData(savedKey).then(data => {
+      if (data) {
+        renderPrivateEntries(data);
+      } else {
+        localStorage.removeItem('portfolio_owner_key');
+      }
+    });
+  }
+
+  // Handle Form Submission
+  if (authForm) {
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredKey = (passcodeInput ? passcodeInput.value : '').trim();
+      if (!enteredKey) return;
+
+      const submitBtn = authForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      const data = await fetchPrivateData(enteredKey);
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (data) {
+        localStorage.setItem('portfolio_owner_key', enteredKey);
+        closeAuthModal();
+        renderPrivateEntries(data);
+        showToast('🔓 Owner Mode unlocked: Private projects and details are now visible to you.');
+      } else {
+        if (authError) authError.classList.remove('hidden');
+        if (passcodeInput) {
+          passcodeInput.classList.add('border-rose-500');
+          passcodeInput.focus();
+          setTimeout(() => passcodeInput.classList.remove('border-rose-500'), 2500);
+        }
+      }
+    });
+  }
 }

@@ -128,6 +128,36 @@ d:\portfolio\
 
 ---
 
+## 🔒 Confidential / Owner Private Mode (Discreet Access)
+
+To document sensitive enterprise projects, testing logs, or client-confidential work without exposing them to public recruiters or casual visitors:
+
+### How Visitors See It:
+* Visitors see **only your public projects and public experience**.
+* There are **no lock icons, no admin buttons, and no password hints**, so visitors will never suspect anything is hidden.
+
+### How You Unlock It:
+* **Option A (Secret URL)**: Visit your portfolio with `?secret=umesha2026` (or `?key=umesha2026`). The key disappears automatically from the browser address bar once loaded.
+* **Option B (Secret Shortcut)**: Press `Ctrl + Shift + U` anywhere on the page, or **triple-click** on **"Nethmi Umesha"** in the footer copyright. Enter your passcode (`umesha2026`).
+* Once unlocked, your browser remembers your session in `localStorage`.
+* To lock it again, click **"Owner Mode Active (Click to Lock)"** in the footer.
+
+### How to Add, Edit, and Delete (2 Easy Ways):
+
+#### 🖱️ Way 1: Visual Buttons on Your Screen (No Coding Needed!)
+When Owner Mode is unlocked (`?secret=umesha2026`):
+* **To ADD**: Click **`[ ＋ Add Project / Details (Editor) ]`** at the top of the Projects grid, or **`[ ＋ Add System (Editor) ]`** in the Experience section. Fill in the form and click **Add to Portfolio**.
+* **To EDIT**: Click the **`[ ✏️ Edit ]`** button directly on any private card. The form opens pre-filled with that item's details. Edit anything and click **Save Changes**.
+* **To DELETE**: Click the **`[ 🗑️ Delete ]`** button on any card. Confirm the prompt and the card is removed immediately.
+
+#### 📄 Way 2: Direct File Editing
+Open [`data/private_data.json`](file:///D:/portfolio/data/private_data.json):
+* **Add**: Paste a new JSON object into `"privateProjects"` or `"privateExperiences"`.
+* **Edit**: Change any text, title, technology, or description inside the JSON object.
+* **Delete**: Delete the `{ ... }` block of that project from `"privateProjects"`.
+
+---
+
 ## 👤 Profile Summary
 
 - **Name**: Nethmi Umesha
