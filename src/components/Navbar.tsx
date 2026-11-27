@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Download } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Download, ShieldCheck } from 'lucide-react';
 import { profileData } from '../data/profile';
+import { useOwner } from '../context/OwnerContext';
 
 interface NavItem {
   label: string;
@@ -20,9 +21,11 @@ const navItems: NavItem[] = [
 ];
 
 export const Navbar: React.FC = () => {
+  const { openAuthModal, isOwner } = useOwner();
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -41,9 +44,40 @@ export const Navbar: React.FC = () => {
       }
     };
 
+    // Secret shortcut listener: Ctrl + Shift + E or Cmd + Shift + E
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        openAuthModal();
+      }
+    };
+
+    // Check if ?owner=true is in URL
+    if (window.location.search.includes('owner=true')) {
+      openAuthModal();
+    }
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openAuthModal]);
+
+  const handleLogoClick = (e: React.MouseEvent) => {
+    // Triple click trigger
+    setClickCount((prev) => {
+      const next = prev + 1;
+      if (next >= 3) {
+        openAuthModal();
+        return 0;
+      }
+      return next;
+    });
+    setTimeout(() => setClickCount(0), 1200);
+  };
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -65,15 +99,17 @@ export const Navbar: React.FC = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
-            {/* Logo */}
-            <a
-              href="#hero"
-              onClick={(e) => scrollToSection(e, '#hero')}
+            {/* Logo with secret triple-click trigger */}
+            <div
+              onClick={handleLogoClick}
               className="group flex items-center gap-3 cursor-pointer select-none"
               data-cursor="hover"
             >
-              <div className="w-10 h-10 rounded-xl bg-surface-elevated border border-white/10 flex items-center justify-center font-mono font-bold text-lime-neon group-hover:border-lime-neon/50 group-hover:glow-lime-sm transition-all duration-300">
+              <div className="relative w-10 h-10 rounded-xl bg-surface-elevated border border-white/10 flex items-center justify-center font-mono font-bold text-lime-neon group-hover:border-lime-neon/50 group-hover:glow-lime-sm transition-all duration-300">
                 <span className="text-base tracking-tighter">NU</span>
+                {isOwner && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-lime-neon ring-2 ring-background animate-pulse" />
+                )}
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-bold text-sm tracking-wide text-white group-hover:text-lime-neon transition-colors">
@@ -84,7 +120,7 @@ export const Navbar: React.FC = () => {
                   Software Engineer
                 </span>
               </div>
-            </a>
+            </div>
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1 bg-surface-elevated/70 p-1.5 rounded-full border border-white/8 backdrop-blur-md">

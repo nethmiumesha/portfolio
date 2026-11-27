@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles } from 'lucide-react';
-import { projectsData } from '../data/projects';
+import { Sparkles, Plus } from 'lucide-react';
 import { ProjectItem } from '../types/portfolio';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
+import { useOwner } from '../context/OwnerContext';
 
 export const Projects: React.FC = () => {
+  const { projects, isOwner, openNewProjectModal } = useOwner();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
@@ -19,32 +20,46 @@ export const Projects: React.FC = () => {
   ];
 
   const filteredProjects = selectedCategory === 'All'
-    ? projectsData
-    : projectsData.filter((p) => p.category === selectedCategory);
+    ? projects
+    : projects.filter((p) => p.category === selectedCategory);
 
   return (
     <section id="projects" className="py-24 px-4 sm:px-6 lg:px-8 relative">
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col items-start mb-12">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-lime-neon/10 border border-lime-neon/30 text-lime-neon text-xs font-mono mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>04 / FEATURED PROJECTS</span>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-lime-neon/10 border border-lime-neon/30 text-lime-neon text-xs font-mono mb-3 w-fit">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>04 / FEATURED PROJECTS</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
+              Engineered Systems & Real-World Implementations.
+            </h2>
+            <p className="text-slate-400 text-sm sm:text-base font-mono mt-2 max-w-2xl">
+              A curated showcase of production payment switches, full stack platforms, mobile applications, and AI vulnerability detectors.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-            Engineered Systems & Real-World Implementations.
-          </h2>
-          <p className="text-slate-400 text-sm sm:text-base font-mono mt-2 max-w-2xl">
-            A curated showcase of production payment switches, full stack platforms, mobile applications, and AI vulnerability detectors.
-          </p>
+
+          {/* Owner Add Project Trigger */}
+          {isOwner && (
+            <button
+              onClick={openNewProjectModal}
+              data-cursor="hover"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-lime-neon text-background font-mono font-bold text-xs uppercase tracking-wider hover:bg-lime-electric shadow-xl shadow-lime-neon/25 transition-all shrink-0"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>Add New Project</span>
+            </button>
+          )}
         </div>
 
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-2 mb-12">
           {categories.map((category) => {
             const count = category === 'All'
-              ? projectsData.length
-              : projectsData.filter((p) => p.category === category).length;
+              ? projects.length
+              : projects.filter((p) => p.category === category).length;
 
             return (
               <button

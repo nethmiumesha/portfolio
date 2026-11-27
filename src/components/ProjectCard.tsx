@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Github, ExternalLink, Calendar, Layers, Image as ImageIcon } from 'lucide-react';
+import { ArrowUpRight, Github, ExternalLink, Calendar, Layers, Image as ImageIcon, Pencil, Trash2 } from 'lucide-react';
 import { ProjectItem } from '../types/portfolio';
+import { useOwner } from '../context/OwnerContext';
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -8,6 +9,7 @@ interface ProjectCardProps {
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenDetails }) => {
+  const { isOwner, openEditProjectModal, deleteProject } = useOwner();
   const [imgError, setImgError] = useState(false);
 
   // Determine main image source if available
@@ -22,9 +24,36 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenDetails
       {/* Top accent glow line */}
       <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-lime-neon/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
+      {/* Owner Edit / Delete Badge */}
+      {isOwner && (
+        <div
+          className="absolute top-4 right-4 z-20 flex items-center gap-1.5 p-1 rounded-xl bg-surface-elevated/95 border border-lime-neon/40 shadow-xl backdrop-blur-md"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => openEditProjectModal(project)}
+            title="Edit project"
+            className="p-1.5 rounded-lg text-slate-300 hover:text-lime-neon hover:bg-white/10 transition-colors"
+          >
+            <Pencil className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => {
+              if (window.confirm(`Are you sure you want to delete "${project.title}"?`)) {
+                deleteProject(project.id);
+              }
+            }}
+            title="Delete project"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-white/10 transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Header & Meta */}
       <div>
-        {/* Conditional Project Photo / Screenshot: ONLY shown when a valid image exists */}
+        {/* Conditional Project Photo / Screenshot */}
         {displayImage && (
           <div className="relative w-full h-48 sm:h-52 mb-5 rounded-2xl overflow-hidden border border-white/10 group-hover:border-lime-neon/40 transition-colors bg-surface-elevated">
             <img
