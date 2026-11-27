@@ -8,7 +8,7 @@ export const profileData: ProfileData = {
   location: 'Colombo / Matara, Sri Lanka',
   email: 'n.u.m.hewage@gmail.com',
   phone: '+94 74 027 8183',
-  github: 'https://github.com/hewageumesha',
+  github: 'https://github.com/nethmiumesha',
   linkedin: 'https://linkedin.com/in/nethmiumesha',
   bio: [
     'I am an Information and Communication Technology undergraduate at the University of Ruhuna and a passionate Full Stack Software Developer with hands-on enterprise engineering experience at Epic Lanka (Pvt) Ltd.',
