@@ -792,6 +792,7 @@ function initOwnerPrivateMode() {
 
       const openEditorBtn = document.getElementById('open-editor-banner-btn');
       if (openEditorBtn) {
+        openEditorBtn.addEventListener('click', openEditorModal);
         openEditorBtn.addEventListener('click', () => openEditorForAdd('project'));
       }
 
@@ -826,11 +827,15 @@ function initOwnerPrivateMode() {
               ${badgesHtml}
             </div>
           </div>
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
             <button type="button" class="open-case-study text-xs font-semibold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 transition-colors" data-project="${proj.id}">
               <span>View Case Study</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
+            <span class="text-[11px] font-mono text-amber-500/80 flex items-center gap-1">
+              <i class="fa-solid fa-user-shield text-[10px]"></i> Owner View
+            </span>
             <div class="flex items-center gap-2">
               <button type="button" class="edit-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${proj.id}" title="Edit this project">
                 <i class="fa-solid fa-pen text-[10px]"></i>
@@ -877,6 +882,7 @@ function initOwnerPrivateMode() {
       data.privateExperiences.forEach(exp => {
         const expId = exp.id || exp.systemName;
         const card = document.createElement('div');
+        card.className = 'bg-amber-500/[0.03] dark:bg-amber-500/[0.04] p-6 rounded-xl border border-amber-500/30 transition-all';
         card.id = `exp-${expId.replace(/\s+/g, '-').toLowerCase()}`;
         card.className = 'private-exp-card bg-amber-500/[0.03] dark:bg-amber-500/[0.04] p-6 rounded-xl border border-amber-500/30 transition-all';
 
@@ -903,6 +909,9 @@ function initOwnerPrivateMode() {
                 ${exp.systemName}
               </h5>
             </div>
+            <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
+              ${exp.period || ''}
+            </span>
             <div class="flex items-center gap-2">
               <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
                 ${exp.period || ''}
@@ -948,6 +957,7 @@ function initOwnerPrivateMode() {
     }
   }
 
+  // Visual Content Editor Handling
   // Visual Content Editor Handling (Full Add / Edit / Delete CRUD)
   const editorModal = document.getElementById('owner-editor-modal');
   const editorCloseBtn = document.getElementById('editor-modal-close');
@@ -1165,6 +1175,7 @@ function initOwnerPrivateMode() {
         const challengesStr = document.getElementById('editor-proj-challenges').value.trim();
         const solutionsStr = document.getElementById('editor-proj-solutions').value.trim();
 
+        const projId = 'proj-' + Date.now();
         const projId = isEditing ? currentEditingId : ('proj-' + Date.now());
         const technologies = techStr ? techStr.split(',').map(t => t.trim()).filter(Boolean) : ['Java'];
         const challenges = challengesStr ? challengesStr.split('\n').map(s => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [];
@@ -1177,6 +1188,7 @@ function initOwnerPrivateMode() {
           security: 'Security & Systems'
         };
 
+        const newProject = {
         const projectPayload = {
           id: projId,
           title,
@@ -1193,6 +1205,8 @@ function initOwnerPrivateMode() {
           links: { github: null, demo: null }
         };
 
+        currentData.privateProjects.unshift(newProject);
+        projectDetailsData[projId] = newProject;
         if (isEditing) {
           const idx = currentData.privateProjects.findIndex(p => p.id === projId);
           if (idx >= 0) currentData.privateProjects[idx] = projectPayload;
@@ -1201,27 +1215,41 @@ function initOwnerPrivateMode() {
           currentData.privateProjects.unshift(projectPayload);
         }
 
+        // Save locally
         projectDetailsData[projId] = projectPayload;
         localStorage.setItem('portfolio_custom_private_entries', JSON.stringify(currentData));
 
+        // Attempt server-side persistence
         try {
           await fetch('/api/save-private', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key, project: newProject })
             body: JSON.stringify({ key, project: projectPayload })
           });
         } catch (_) {}
 
+        // Prepend card to grid
+        const projectsGrid = document.getElementById('projects-grid');
+        const actionBanner = document.getElementById('open-editor-banner-btn')?.closest('div');
+        if (projectsGrid) {
+          const card = document.createElement('div');
+          card.id = `card-${projId}`;
+          card.className = 'project-card glass rounded-2xl p-6 glow-card flex flex-col justify-between border-2 border-amber-500/30 bg-amber-500/[0.03] transition-all duration-300 animate-pulse-once';
+          card.setAttribute('data-category', category);
         // Update or inject card in DOM
         const badgesHtml = technologies.map(t => `<span class="tech-badge text-xs">${t}</span>`).join('');
         let existingCard = document.getElementById(`card-${projId}`);
 
+          const badgesHtml = technologies.map(t => `<span class="tech-badge text-xs">${t}</span>`).join('');
+          card.innerHTML = `
         if (existingCard) {
           existingCard.setAttribute('data-category', category);
           existingCard.innerHTML = `
             <div>
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-mono font-semibold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20 flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock text-[10px]"></i> ${newProject.categoryLabel}
                   <i class="fa-solid fa-lock text-[10px]"></i> ${projectPayload.categoryLabel}
                 </span>
                 <span class="text-xs text-slate-500 font-medium">${company}</span>
@@ -1236,11 +1264,15 @@ function initOwnerPrivateMode() {
                 ${badgesHtml}
               </div>
             </div>
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
               <button type="button" class="open-case-study text-xs font-semibold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 transition-colors" data-project="${projId}">
                 <span>View Case Study</span>
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
+              <span class="text-[11px] font-mono text-amber-500/80 flex items-center gap-1">
+                <i class="fa-solid fa-user-shield text-[10px]"></i> Owner View
+              </span>
               <div class="flex items-center gap-2">
                 <button type="button" class="edit-private-project-btn text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border border-slate-700 transition-all flex items-center gap-1 cursor-pointer" data-id="${projId}" title="Edit this project">
                   <i class="fa-solid fa-pen text-[10px]"></i>
@@ -1256,6 +1288,11 @@ function initOwnerPrivateMode() {
               </div>
             </div>
           `;
+
+          if (actionBanner) {
+            actionBanner.after(card);
+          } else {
+            projectsGrid.prepend(card);
         } else {
           const projectsGrid = document.getElementById('projects-grid');
           const actionBanner = document.getElementById('open-editor-banner-btn')?.closest('div');
@@ -1307,8 +1344,10 @@ function initOwnerPrivateMode() {
           }
         }
 
+        showToast('🎉 Project successfully added to your portfolio!');
         showToast(isEditing ? '✏️ Project updated successfully!' : '🎉 Project added successfully!');
       } else {
+        // Experience submission
         // Experience submission (Add or Edit)
         const name = document.getElementById('editor-exp-name').value.trim();
         const period = document.getElementById('editor-exp-period').value.trim() || 'Recent';
@@ -1320,6 +1359,7 @@ function initOwnerPrivateMode() {
         const technologies = techStr ? techStr.split(',').map(t => t.trim()).filter(Boolean) : [];
         const contributions = bulletsStr ? bulletsStr.split('\n').map(s => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [];
 
+        const newExp = {
         const expPayload = {
           id: expId,
           company: 'EPIC Technology Group',
@@ -1330,6 +1370,7 @@ function initOwnerPrivateMode() {
           contributions
         };
 
+        currentData.privateExperiences.unshift(newExp);
         if (isEditing) {
           const idx = currentData.privateExperiences.findIndex(e => (e.id === expId || e.systemName === expId));
           if (idx >= 0) currentData.privateExperiences[idx] = expPayload;
@@ -1344,11 +1385,13 @@ function initOwnerPrivateMode() {
           await fetch('/api/save-private', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key, experience: newExp })
             body: JSON.stringify({ key, experience: expPayload })
           });
         } catch (_) {}
 
         const expContainer = document.getElementById('enterprise-systems-container');
+        if (expContainer) {
         const cardId = `exp-${expId.replace(/\s+/g, '-').toLowerCase()}`;
         const existingExpCard = document.getElementById(cardId);
         const techBadgesHtml = technologies.map(t => `<span class="tech-badge">${t}</span>`).join('');
@@ -1393,6 +1436,15 @@ function initOwnerPrivateMode() {
           `;
         } else if (expContainer) {
           const card = document.createElement('div');
+          card.className = 'bg-amber-500/[0.03] dark:bg-amber-500/[0.04] p-6 rounded-xl border border-amber-500/30 transition-all';
+          const techBadgesHtml = technologies.map(t => `<span class="tech-badge">${t}</span>`).join('');
+          const bulletsHtml = contributions.map(b => `
+            <li class="flex items-start gap-2.5">
+              <i class="fa-solid fa-shield-halved text-amber-500 mt-1 flex-shrink-0 text-xs"></i>
+              <span>${b}</span>
+            </li>
+          `).join('');
+
           card.id = cardId;
           card.className = 'private-exp-card bg-amber-500/[0.03] dark:bg-amber-500/[0.04] p-6 rounded-xl border border-amber-500/30 transition-all';
           card.innerHTML = `
@@ -1405,6 +1457,9 @@ function initOwnerPrivateMode() {
                   ${name}
                 </h5>
               </div>
+              <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
+                ${period}
+              </span>
               <div class="flex items-center gap-2">
                 <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-500 font-mono border border-amber-500/20">
                   ${period}
@@ -1429,6 +1484,7 @@ function initOwnerPrivateMode() {
           expContainer.prepend(card);
         }
 
+        showToast('🎉 Experience entry successfully added!');
         showToast(isEditing ? '✏️ Experience updated successfully!' : '🎉 Experience entry added successfully!');
       }
 
